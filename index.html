@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elite | هۆڵی وەرزشی مۆدێرن لە هەولێر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;600;700;800&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #12161f;
+      --muted: #525b6a;
+      --accent: #a87b16;
+      --accent-soft: rgba(168, 123, 22, 0.12);
+      --wa: #25d366;
+      --border: rgba(18, 22, 31, 0.12);
+
+      /* کنترل سریع قاب عکس‌ها */
+      --photo-ratio: 4 / 3;
+      --photo-min-h: 280px;
+      --photo-fit: cover;
+      --card-pad: 14px;
+      --frame-pad: 8px;
+      --photo-radius: 14px;
+      --card-gap: 24px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Vazirmatn", "Noto Sans Arabic", Tahoma, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.85;
+      padding-bottom: 108px;
+    }
+    .page-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: var(--bg);
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0.62;
+      filter: saturate(0.95) contrast(1.06);
+    }
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(
+        180deg,
+        rgba(244, 245, 247, 0.64) 0%,
+        rgba(244, 245, 247, 0.56) 50%,
+        rgba(244, 245, 247, 0.82) 100%
+      );
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 10px; }
+    .monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1.5px solid var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .brand-name { font-weight: 800; font-size: 1.15rem; color: var(--accent); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .lang-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .hero {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 20px 52px;
+      text-align: center;
+    }
+    .hero h1 { font-size: 2.1rem; font-weight: 800; color: var(--accent); margin-bottom: 14px; }
+    .hero p { color: var(--text); max-width: 720px; margin: 0 auto 26px; font-size: 1.02rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .btn-wa { background: var(--wa); color: #08160e; }
+    .btn-outline { background: rgba(255, 255, 255, 0.92); color: var(--accent); border-color: var(--accent); }
+    section { max-width: 1140px; margin: 0 auto; padding: 44px 20px; }
+    h2 { color: var(--accent); font-size: 1.45rem; margin-bottom: 22px; }
+    .about-grid, .gallery, .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: var(--card-gap);
+      align-items: stretch;
+    }
+    .about-text {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 10px 24px rgba(18, 22, 31, 0.08);
+    }
+    .about-text p { color: var(--muted); }
+    .card, .box {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: var(--card-pad);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 10px 24px rgba(18, 22, 31, 0.08);
+    }
+    .photo-frame {
+      width: 100%;
+      aspect-ratio: var(--photo-ratio);
+      min-height: var(--photo-min-h);
+      border-radius: var(--photo-radius);
+      overflow: hidden;
+      background: #eceff4;
+      border: 1.5px solid rgba(168, 123, 22, 0.35);
+      padding: var(--frame-pad);
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: calc(var(--photo-radius) - 4px);
+      object-fit: var(--photo-fit);
+      display: block;
+    }
+    .photo-frame img.is-hidden { display: none; }
+    .card-body { padding: 4px 6px 8px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-title { font-weight: 700; font-size: 1.08rem; color: var(--text); }
+    .card-sub { color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .card-link {
+      margin-top: 6px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(168, 123, 22, 0.45);
+      color: var(--accent);
+      text-decoration: none;
+      text-align: center;
+      font-weight: 700;
+      background: var(--accent-soft);
+    }
+    .box { padding: 24px; }
+    .box p { color: var(--muted); margin-bottom: 10px; }
+    .qr-box { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+    .qr-box img {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      background: #fff;
+      padding: 4px;
+      border: 1px solid var(--border);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    .float-wa {
+      position: fixed;
+      bottom: 18px;
+      inset-inline-end: 18px;
+      background: var(--wa);
+      color: #08160e;
+      font-weight: 800;
+      text-decoration: none;
+      padding: 12px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(18, 22, 31, 0.22);
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-bg" id="pageBg"></div>
+  <div class="page-overlay"></div>
+
+  <header>
+    <div class="brand-wrap">
+      <div class="monogram">FP</div>
+      <div class="brand-name" id="brandName">Elite</div>
+    </div>
+    <div class="controls" role="group" aria-label="Language switcher">
+      <button class="lang-btn active" data-lang="ckb">کوردی</button>
+      <button class="lang-btn" data-lang="ar">العربية</button>
+      <button class="lang-btn" data-lang="fa">فارسی</button>
+      <button class="lang-btn" data-lang="tr">TR</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1 id="heroTitle">هۆڵی لەشجوانی Elite لە هەولێر</h1>
+    <p id="heroDesc">ئامێری پێشکەوتوو، ڕاهێنەری پسپۆڕ، ژینگەی پاک و بەرنامەی وەرزشی تایبەت بۆ گەیشتن بە باشترین ئەنجام.</p>
+    <div class="actions">
+      <a class="btn btn-wa" id="heroWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">تۆمارکردن لە واتسئەپ</a>
+      <a class="btn btn-outline" id="heroMap" href="https://maps.google.com/?q=Erbil,Iraq" target="_blank" rel="noopener">شوێن لەسەر نەخشە</a>
+    </div>
+  </section>
+
+  <section id="about">
+    <h2 id="aboutTitle">دەربارەی Elite</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p id="aboutP1">هۆڵێکی وەرزشی مۆدێرن بە سیستەمی هەواگۆڕکێ، زۆنی کاردیۆ و قورسایی بە ستانداردی جیهانی.</p>
+        <p id="aboutP2">پاککردنەوەی بەردەوام، چاودێری ڕاهێنەران و پلانی خۆراک بۆ هەموو ئاستەکان.</p>
+      </div>
+      <div class="card">
+        <div class="photo-frame"><img id="imgAbout" alt="About Elite" /></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gallery">
+    <h2 id="galleryTitle">بەش و خزمەتگوزارییەکان</h2>
+    <div class="gallery">
+      <article class="card">
+        <div class="photo-frame"><img id="img1" alt="Gym Zone 1" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p1Title">بەشی قورسایی و هێز</div>
+          <div class="card-sub" id="p1Sub">دامبڵ، باربێڵ و ئامێری سەربەست</div>
+          <a class="card-link" id="p1Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">زانیاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img2" alt="Gym Zone 2" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p2Title">بەشی کاردیۆ و چەوری سووتاندن</div>
+          <div class="card-sub" id="p2Sub">تردمیل، بایسکل و ئامێری بەرگەگرتن</div>
+          <a class="card-link" id="p2Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">زانیاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img3" alt="Gym Zone 3" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p3Title">ڕاهێنانی کەسی و ئامێری مۆدێرن</div>
+          <div class="card-sub" id="p3Sub">بەرنامەی تایبەت بە ئامانجی هەر وەرزشوانێک</div>
+          <a class="card-link" id="p3Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">زانیاری لە واتسئەپ</a>
+        </div>
+      </article>
+      <article class="card">
+        <div class="photo-frame"><img id="img4" alt="Elite Lobby & Reception" /></div>
+        <div class="card-body">
+          <div class="card-title" id="p4Title">ژووری پێشوازی و لۆبی Elite</div>
+          <div class="card-sub" id="p4Sub">خزمەتگوزاری پێشوازی، تۆمارکردن و ڕێنمایی ئەندامان</div>
+          <a class="card-link" id="p4Btn" href="https://wa.me/9647504340441" target="_blank" rel="noopener">زانیاری لە واتسئەپ</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2 id="contactTitle">پەیوەندی و ناونیشان</h2>
+    <div class="contact-grid">
+      <div class="box">
+        <p id="contactDesc">بۆ زانیاری بەشداری و کاتی کردنەوە نامە بنێرن.</p>
+        <p>WhatsApp: <strong>@Aminsystem1</strong></p>
+        <p>Tel: <strong>07504340441</strong></p>
+        <div class="actions" style="justify-content:flex-start;margin-top:12px;">
+          <a class="btn btn-wa" id="contactWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">نامەی ڕاستەوخۆی واتسئەپ</a>
+        </div>
+      </div>
+      <div class="box">
+        <p id="locTitle"><strong>ناونیشان: هەولێر، عێراق</strong></p>
+        <p id="locSub">بۆ کردنەوەی نەخشە یان سکانکردنی QR کۆد کلیک بکەن.</p>
+        <div class="qr-box">
+          <img id="qrImg" alt="QR Location" />
+          <div>
+            <a class="btn btn-outline" id="mapBtn" href="https://maps.google.com/?q=Erbil,Iraq" target="_blank" rel="noopener">کردنەوەی نەخشە</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span id="footerText">Elite | دیزاین و جێبەجێکردن: فارغ‌الفرج پرچمی</span>
+  </footer>
+
+  <a class="float-wa" id="floatWa" href="https://wa.me/9647504340441" target="_blank" rel="noopener">WhatsApp</a>
+
+  <script>
+    const PHOTOS = {
+      bg: "https://i.ibb.co/9mcHJFhd/image.webp",
+      about: "https://i.ibb.co/kVjRgxgb/watermarked-img-4409448310863200282-1.webp",
+      p1: "https://i.ibb.co/kVjRgxgb/watermarked-img-4409448310863200282-1.webp",
+      p2: "https://i.ibb.co/xtj8wvzJ/image.webp",
+      p3: "https://i.ibb.co/sSDXmtt/image.webp",
+      p4: "https://i.ibb.co/nM1JT18g/image.webp"
+    };
+
+    const MAP_URL = "https://maps.google.com/?q=Erbil,Iraq";
+    const WA_BASE = "https://wa.me/9647504340441?text=";
+
+    const I18N = {
+      ckb: {
+        dir: "rtl", lang: "ckb",
+        brand: "Elite",
+        heroTitle: "هۆڵی لەشجوانی Elite لە هەولێر",
+        heroDesc: "ئامێری پێشکەوتوو، ڕاهێنەری پسپۆڕ، ژینگەی پاک و بەرنامەی وەرزشی تایبەت بۆ گەیشتن بە باشترین ئەنجام.",
+        heroWa: "تۆمارکردن لە واتسئەپ", heroMap: "شوێن لەسەر نەخشە",
+        aboutTitle: "دەربارەی Elite",
+        aboutP1: "هۆڵێکی وەرزشی مۆدێرن بە سیستەمی هەواگۆڕکێ، زۆنی کاردیۆ و قورسایی بە ستانداردی جیهانی.",
+        aboutP2: "پاککردنەوەی بەردەوام، چاودێری ڕاهێنەران و پلانی خۆراک بۆ هەموو ئاستەکان.",
+        galleryTitle: "بەش و خزمەتگوزارییەکان",
+        p1Title: "بەشی قورسایی و هێز", p1Sub: "دامبڵ، باربێڵ و ئامێری سەربەست",
+        p2Title: "بەشی کاردیۆ و چەوری سووتاندن", p2Sub: "تردمیل، بایسکل و ئامێری بەرگەگرتن",
+        p3Title: "ڕاهێنانی کەسی و ئامێری مۆدێرن", p3Sub: "بەرنامەی تایبەت بە ئامانجی هەر وەرزشوانێک",
+        p4Title: "ژووری پێشوازی و لۆبی Elite", p4Sub: "خزمەتگوزاری پێشوازی، تۆمارکردن و ڕێنمایی ئەندامان",
+        waItem: "زانیاری لە واتسئەپ",
+        contactTitle: "پەیوەندی و ناونیشان", contactDesc: "بۆ زانیاری بەشداری و کاتی کردنەوە نامە بنێرن.",
+        contactWa: "نامەی ڕاستەوخۆی واتسئەپ", locTitle: "ناونیشان: هەولێر، عێراق",
+        locSub: "بۆ کردنەوەی نەخشە یان سکانکردنی QR کۆد کلیک بکەن.", mapBtn: "کردنەوەی نەخشە",
+        footerText: "Elite | دیزاین و جێبەجێکردن: فارغ‌الفرج پرچمی",
+        waMsg: "سڵاو Elite، دەمەوێت زانیاری بەشداری هۆڵی وەرزشی بزانم."
+      },
+      ar: {
+        dir: "rtl", lang: "ar",
+        brand: "Elite",
+        heroTitle: "صالة Elite الرياضية في أربيل",
+        heroDesc: "أجهزة متطورة، مدربون متخصصون، بيئة نظيفة وبرامج تدريب مخصصة لأفضل النتائج.",
+        heroWa: "الاشتراك عبر واتساب", heroMap: "الموقع على الخريطة",
+        aboutTitle: "عن Elite",
+        aboutP1: "صالة حديثة بتهوية ممتازة ومنطقة للحديد والكارديو بمعايير عالية.",
+        aboutP2: "نظافة مستمرة، متابعة تدريبية وخطط تغذية تناسب جميع المستويات.",
+        galleryTitle: "الأقسام والخدمات",
+        p1Title: "قسم القوة والحديد", p1Sub: "أوزان حرة وأجهزة متكاملة",
+        p2Title: "قسم الكارديو واللياقة", p2Sub: "أجهزة جري ودراجات وتحمل",
+        p3Title: "تدريب شخصي (PT)", p3Sub: "خطط فردية حسب هدف كل متدرب",
+        p4Title: "غرفة الاستقبال واللوبي Elite", p4Sub: "خدمات الاستقبال والتسجيل وإرشاد الأعضاء",
+        waItem: "استفسار واتساب",
+        contactTitle: "التواصل والموقع", contactDesc: "تواصل معنا لمعرفة الباقات وأوقات الدوام.",
+        contactWa: "رسالة واتساب مباشرة", locTitle: "الموقع: أربيل، العراق",
+        locSub: "افتح الخريطة أو امسح رمز QR للوصول.", mapBtn: "فتح الموقع",
+        footerText: "Elite | تصميم وتنفيذ: فارغ‌الفرج پرچمی",
+        waMsg: "مرحباً Elite، أود معرفة تفاصيل الاشتراك في النادي الرياضي."
+      },
+      fa: {
+        dir: "rtl", lang: "fa",
+        brand: "Elite",
+        heroTitle: "باشگاه بدنسازی Elite در اربیل",
+        heroDesc: "تجهیزات به‌روز، مربیان متخصص، فضای تمیز و برنامه‌های تمرینی هدفمند برای بهترین نتیجه.",
+        heroWa: "ثبت‌نام در واتس‌اپ", heroMap: "موقعیت روی نقشه",
+        aboutTitle: "درباره Elite",
+        aboutP1: "باشگاهی مدرن با تهویه مناسب و بخش‌های مجزای قدرتی و هوازی.",
+        aboutP2: "نظافت مداوم، همراهی مربی و راهنمای تغذیه متناسب با سطح شما.",
+        galleryTitle: "بخش‌ها و خدمات",
+        p1Title: "بخش قدرتی و بدنسازی", p1Sub: "وزنه‌های آزاد و دستگاه‌های استاندارد",
+        p2Title: "بخش هوازی و چربی‌سوزی", p2Sub: "تردمیل، دوچرخه و استقامت",
+        p3Title: "مربی خصوصی و تجهیزات مدرن", p3Sub: "برنامه اختصاصی بر اساس هدف شما",
+        p4Title: "اتاق پیش‌وازی و لابی Elite", p4Sub: "خدمات پذیرش، ثبت‌نام و راهنمایی اعضا",
+        waItem: "استعلام در واتس‌اپ",
+        contactTitle: "تماس و لوکیشن", contactDesc: "برای دریافت شهریه و ساعات کاری پیام دهید.",
+        contactWa: "پیام مستقیم واتس‌اپ", locTitle: "لوکیشن: اربیل، عراق",
+        locSub: "برای باز کردن مسیر در گوگل‌مپ یا اسکن QR کد اقدام کنید.", mapBtn: "باز کردن لوکیشن",
+        footerText: "Elite | طراحی و اجرا: فارغ‌الفرج پرچمی",
+        waMsg: "سلام Elite، درخواست اطلاعات ثبت‌نام باشگاه بدنسازی دارم."
+      },
+      tr: {
+        dir: "ltr", lang: "tr",
+        brand: "Elite",
+        heroTitle: "Erbil'de Elite Spor Salonu",
+        heroDesc: "Gelişmiş ekipman, uzman antrenörler, temiz ortam ve hedefe özel programlar.",
+        heroWa: "WhatsApp Kayıt", heroMap: "Konumu Gör",
+        aboutTitle: "Elite Hakkında",
+        aboutP1: "Güç ve kardiyo alanlarına sahip modern, ferah antrenman salonu.",
+        aboutP2: "Düzenli hijyen, koçluk desteği ve her seviyeye uygun planlama.",
+        galleryTitle: "Bölümler ve Hizmetler",
+        p1Title: "Güç ve Ağırlık Alanı", p1Sub: "Serbest ağırlıklar ve istasyonlar",
+        p2Title: "Kardiyo Bölgesi", p2Sub: "Koşu bandı, bisiklet ve dayanıklılık",
+        p3Title: "Birebir Antrenman (PT)", p3Sub: "Hedefinize özel program",
+        p4Title: "Elite Karşılama ve Lobi", p4Sub: "Karşılama, kayıt ve üye desteği",
+        waItem: "WhatsApp Bilgi",
+        contactTitle: "İletişim ve Konum", contactDesc: "Üyelik ve saatler için doğrudan yazın.",
+        contactWa: "Doğrudan WhatsApp", locTitle: "Konum: Erbil, Irak",
+        locSub: "Haritada açın veya QR kodu tarayın.", mapBtn: "Haritayı Aç",
+        footerText: "Elite | Tasarım ve Uygulama: Fargh-al-Faraj Parchami",
+        waMsg: "Merhaba Elite, spor salonu üyelik bilgisi almak istiyorum."
+      },
+      en: {
+        dir: "ltr", lang: "en",
+        brand: "Elite",
+        heroTitle: "Elite Fitness Club in Erbil",
+        heroDesc: "Up-to-date equipment, certified coaches, clean spaces, and tailored training programs.",
+        heroWa: "Join on WhatsApp", heroMap: "View Location",
+        aboutTitle: "About Elite",
+        aboutP1: "A modern gym with dedicated strength and cardio zones built for consistency.",
+        aboutP2: "Ongoing sanitation, floor guidance, and plans for every fitness level.",
+        galleryTitle: "Zones & Programs",
+        p1Title: "Strength & Free Weights", p1Sub: "Racks, barbells, and selectorized gear",
+        p2Title: "Cardio & Conditioning", p2Sub: "Treadmills, bikes, and endurance",
+        p3Title: "Personal Training (PT)", p3Sub: "1-on-1 coaching tailored to your goal",
+        p4Title: "Elite Lobby & Reception", p4Sub: "Front desk check-in, onboarding, and member support",
+        waItem: "Ask on WhatsApp",
+        contactTitle: "Contact & Location", contactDesc: "Message directly for memberships and hours.",
+        contactWa: "Direct WhatsApp", locTitle: "Location: Erbil, Iraq",
+        locSub: "Open in Google Maps or scan the QR code.", mapBtn: "Open Map",
+        footerText: "Elite | Built by Fargh-al-Faraj Parchami",
+        waMsg: "Hello Elite, I would like gym membership details."
+      }
+    };
+
+    function bindPhoto(id, src) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.onerror = () => el.classList.add("is-hidden");
+      if (!src) { el.classList.add("is-hidden"); return; }
+      el.classList.remove("is-hidden");
+      el.src = src;
+    }
+
+    if (PHOTOS.bg) {
+      document.getElementById("pageBg").style.backgroundImage = `url("${PHOTOS.bg}")`;
+    }
+    bindPhoto("imgAbout", PHOTOS.about);
+    bindPhoto("img1", PHOTOS.p1);
+    bindPhoto("img2", PHOTOS.p2);
+    bindPhoto("img3", PHOTOS.p3);
+    bindPhoto("img4", PHOTOS.p4);
+
+    document.getElementById("qrImg").src =
+      "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" + encodeURIComponent(MAP_URL);
+
+    function setLang(code) {
+      const t = I18N[code] || I18N.ckb;
+      document.documentElement.lang = t.lang;
+      document.documentElement.dir = t.dir;
+      document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === code));
+
+      const waHref = WA_BASE + encodeURIComponent(t.waMsg);
+      ["heroWa", "contactWa", "floatWa", "p1Btn", "p2Btn", "p3Btn", "p4Btn"].forEach((id) => {
+        document.getElementById(id).href = waHref;
+      });
+      ["heroMap", "mapBtn"].forEach((id) => { document.getElementById(id).href = MAP_URL; });
+
+      const mapText = {
+        brandName: t.brand, heroTitle: t.heroTitle, heroDesc: t.heroDesc,
+        heroWa: t.heroWa, heroMap: t.heroMap, aboutTitle: t.aboutTitle,
+        aboutP1: t.aboutP1, aboutP2: t.aboutP2, galleryTitle: t.galleryTitle,
+        p1Title: t.p1Title, p1Sub: t.p1Sub, p2Title: t.p2Title, p2Sub: t.p2Sub,
+        p3Title: t.p3Title, p3Sub: t.p3Sub, p4Title: t.p4Title, p4Sub: t.p4Sub,
+        p1Btn: t.waItem, p2Btn: t.waItem, p3Btn: t.waItem, p4Btn: t.waItem,
+        contactTitle: t.contactTitle, contactDesc: t.contactDesc,
+        contactWa: t.contactWa, locSub: t.locSub, mapBtn: t.mapBtn,
+        footerText: t.footerText
+      };
+      Object.entries(mapText).forEach(([id, val]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = val;
+      });
+      document.getElementById("locTitle").innerHTML = `<strong>${t.locTitle}</strong>`;
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+    setLang("ckb");
+  </script>
+</body>
+</html>
